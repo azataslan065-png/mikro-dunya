@@ -1,0 +1,44 @@
+{
+  "surum": 1,
+  "uygulama": "mikro-dunya",
+  "bolumler": [
+    {
+      "baslik": "Oyun",
+      "alanlar": [
+        {
+          "anahtar": "ziplamaGucu",
+          "ad": "Zıplama gücü",
+          "tur": "sayi",
+          "min": 0.5,
+          "max": 2,
+          "varsayilan": 1,
+          "aciklama": "1 normal. Mağazadaki Süper bacaklar bunun üstüne eklenir."
+        },
+        {
+          "anahtar": "dusmeCezasi",
+          "ad": "Düşme cezası",
+          "tur": "anahtar",
+          "varsayilan": true,
+          "aciklama": "Kapalıysa düşmek yıldız kaybettirmez."
+        },
+        {
+          "anahtar": "kristalDegeri",
+          "ad": "Kristal değeri (altın)",
+          "tur": "sayi",
+          "min": 0,
+          "max": 20,
+          "varsayilan": 3
+        },
+        {
+          "anahtar": "acikSeviye",
+          "ad": "Herkese açık seviye",
+          "tur": "sayi",
+          "min": 1,
+          "max": 100,
+          "varsayilan": 1,
+          "aciklama": "Bu seviyeye kadar bütün seviyeler herkese açık olur (ör. etkinlikte 20)."
+        }
+      ]
+    }
+  ]
+}

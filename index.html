@@ -79,6 +79,7 @@ canvas{display:block}
   <button class="btn" id="startBtn">Başla</button>
   <button class="btn alt" id="lvBtn">📋 Seviyeler</button>
   <button class="btn alt" id="shopBtn">🛒 Mağaza</button>
+  <div style="display:flex;gap:8px;width:100%"><button class="btn alt" style="flex:1;min-width:0" onclick="window.Baglanti&&Baglanti.tabloAc()">🏆 Sıralama</button><button class="btn alt" style="flex:1;min-width:0" onclick="window.Baglanti&&Baglanti.geriBildirim()">💬 Görüş</button></div>
   <div class="best" id="bestTxt"></div>
   <p id="loadErr" class="hidden"></p>
 </div></div>
@@ -144,7 +145,7 @@ window.createMeta=function(cfg){
   const $h2=ov.querySelector("h2"), $coin=ov.querySelector(".mt-coin"), $body=ov.querySelector(".mt-body"), $foot=ov.querySelector(".mt-foot");
   let view="", onPick=null, onClose=null;
   const api={
-    get coins(){ return S.coins; }, get max(){ return S.max; }, N,
+    get coins(){ return S.coins; }, get max(){ return Math.max(S.max,(window.AY?Math.min(N,Math.max(1,Math.round(AY("acikSeviye",1)))):1)); }, N,
     add(n){ S.coins=Math.max(0,S.coins+Math.round(n)); save(); },
     stars(l){ return S.stars[l]||0; },
     done(level,stars){ S.stars[level]=Math.max(S.stars[level]||0,stars||1); if(level>=S.max&&level<N) S.max=level+1; save(); },
@@ -166,7 +167,7 @@ window.createMeta=function(cfg){
         const h=document.createElement("div"); h.className="mt-grp"; h.textContent=(cfg.groupName?cfg.groupName(g):("Bölüm "+(g+1))); $body.appendChild(h);
         const grid=document.createElement("div"); grid.className="mt-grid"; $body.appendChild(grid);
         for(let i=g*per+1;i<=Math.min(N,(g+1)*per);i++){
-          const b=document.createElement("button"); b.className="mt-lv"; const open=i<=S.max, st=S.stars[i]||0;
+          const b=document.createElement("button"); b.className="mt-lv"; const open=i<=Math.max(S.max,(window.AY?Math.min(N,Math.max(1,Math.round(AY("acikSeviye",1)))):1)), st=S.stars[i]||0;
           if(!open) b.classList.add("mt-lock"); else if(st) b.classList.add("mt-ok"); if(i===cur) b.classList.add("mt-cur");
           b.innerHTML=(open?i:"🔒")+"<small>"+(st?"★".repeat(st):"")+"</small>";
           if(open) b.onclick=()=>{ const f=onPick; ov.classList.add("mt-hide"); view=""; onClose=null; if(f) f(i); };
@@ -499,7 +500,7 @@ $("#resumeBtn").onclick=togglePause; $("#restartBtn").onclick=()=>{ $("#pauseScr
 window.mikroGeri=()=>{ if(META.isOpen()){ META.close(); return true; } if(running&&!won){ togglePause(); return true; } return false; }; // Android geri tuşu
 
 function respawn(reason){
-  if(respawning) return; respawning=true; falls++; sfx.splash();
+  if(respawning) return; respawning=true; if(!(window.AY&&AY("dusmeCezasi",true)===false)) falls++; sfx.splash();
   $("#fade").style.opacity=.85; say(reason||"Hoppala! Kontrol noktasına dönüyorsun.",1800);
   setTimeout(()=>{ const c=checkpoints[cp]; Object.assign(state,{x:c.x,y:groundAt(c.x,c.z,40),z:c.z,vy:0,kx:0,kz:0}); $("#fade").style.opacity=0; respawning=false; },420);
 }
@@ -538,7 +539,7 @@ const META=createMeta({key:"mikro",levels:100,title:"SEVİYELER",group:10,groupN
 META.onBuy=()=>applyUpgrades();
 const leafMat0=hat.material;
 function applyUpgrades(){
-  JUMP=14.2*(1+.07*META.lv("jump")); SPEED=8.5*(1+.06*META.lv("speed")); PICK=1.7+META.lv("magnet")*1.1;
+  JUMP=14.2*(window.AY?Math.max(.5,Math.min(2,AY("ziplamaGucu",1))):1)*(1+.07*META.lv("jump")); SPEED=8.5*(1+.06*META.lv("speed")); PICK=1.7+META.lv("magnet")*1.1;
   scarf.material.color.set(META.has("scarf2")?0x3a8dff:0xff4f7b);
   hat.material=META.has("hat2")?M({color:0xffc83d,metalness:.4,roughness:.4}):leafMat0;
 }
@@ -668,8 +669,8 @@ function step(dt){
 }
 function winGame(){ won=true; running=false; sfx.win(); const t=elapsed(); let rec="";
   if(!best||t<best){ best=t; try{ localStorage.setItem("mikro.best."+LEVEL,String(t)); }catch{} rec=" Yeni rekor! 🏆"; }
-  const stars=falls===0?3:falls<=2?2:1, gems$=collected*3, bonus=20+LEVEL*2+(stars===3?10:0), gain=gems$+goldGot+bonus;
-  META.add(gain); META.done(LEVEL,stars); refreshMenu();
+  const stars=falls===0?3:falls<=2?2:1, gems$=collected*(window.AY?Math.max(0,Math.min(20,AY("kristalDegeri",3))):3), bonus=20+LEVEL*2+(stars===3?10:0), gain=Math.round((gems$+goldGot+bonus)*BGc());
+  META.add(gain); META.done(LEVEL,stars); BGs(gain,LEVEL); refreshMenu();
   $("#winTxt").innerHTML="<span style='font-size:26px;letter-spacing:4px;color:#ffb627'>"+"★".repeat(stars)+"☆".repeat(3-stars)+"</span><br>Süren: <b>"+fmt(t)+"</b>"+rec+"<br>Kazanılan: <b>🪙 "+gain+"</b> <small>(kristal "+gems$+" + altın "+goldGot+" + bonus "+bonus+")</small><br>Toplam altının: 🪙 "+META.coins+(falls?"<br><small>Düşüş: "+falls+" · hiç düşmeden 3 yıldız!</small>":"");
   $("#nextBtn").style.display=LEVEL>=META.N?"none":"block"; $("#bestTxt").textContent="";
   setTimeout(()=>{ $("#winScr").classList.remove("hidden"); $("#hud").classList.add("hidden"); jb.classList.add("hidden"); },900); }
@@ -725,5 +726,8 @@ refreshMenu(); applyUpgrades();
 animate();
 })();
 </script>
+<!-- Ortak bağlantı (Admin Paneli Adım 1): giriş ekranı, ortak hesap (Puan Tablosu/SAHA ile aynı), çevrim içi kaydı -->
+<script>window.AY=function(k,d){try{var v=window.Baglanti&&Baglanti.ayar?Baglanti.ayar(k,d):d;if(typeof d==="number"){v=Number(v);return isFinite(v)?v:d}return v==null?d:v}catch(e){return d}};window.BGc=function(){try{return(window.Baglanti&&Baglanti.carpan)?Baglanti.carpan("puan"):1}catch(e){return 1}};window.BGs=function(m,s){try{if(window.Baglanti&&Baglanti.skorEkle)Baglanti.skorEkle(m,{seviye:s})}catch(e){}};</script>
+<script src="https://azataslan065-png.github.io/futbol-ligi/ortak/baglanti.js" charset="utf-8" data-uygulama="mikro-dunya" data-ad="Mikro Dünya" data-logo="app-icon-192.png" data-renk="#14b8a6" data-surum="2026-11-30-A" defer></script>
 </body>
 </html>
