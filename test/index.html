@@ -79,6 +79,7 @@ canvas{display:block}
   <button class="btn" id="startBtn">Başla</button>
   <button class="btn alt" id="lvBtn">📋 Seviyeler</button>
   <button class="btn alt" id="shopBtn">🛒 Mağaza</button>
+  <div style="display:flex;gap:8px;width:100%"><button class="btn alt" style="flex:1;min-width:0" onclick="window.Baglanti&&Baglanti.tabloAc()">🏆 Sıralama</button><button class="btn alt" style="flex:1;min-width:0" onclick="window.Baglanti&&Baglanti.geriBildirim()">💬 Görüş</button></div>
   <div class="best" id="bestTxt"></div>
   <p id="loadErr" class="hidden"></p>
 </div></div>
@@ -668,8 +669,8 @@ function step(dt){
 }
 function winGame(){ won=true; running=false; sfx.win(); const t=elapsed(); let rec="";
   if(!best||t<best){ best=t; try{ localStorage.setItem("mikro.best."+LEVEL,String(t)); }catch{} rec=" Yeni rekor! 🏆"; }
-  const stars=falls===0?3:falls<=2?2:1, gems$=collected*3, bonus=20+LEVEL*2+(stars===3?10:0), gain=gems$+goldGot+bonus;
-  META.add(gain); META.done(LEVEL,stars); refreshMenu();
+  const stars=falls===0?3:falls<=2?2:1, gems$=collected*3, bonus=20+LEVEL*2+(stars===3?10:0), gain=Math.round((gems$+goldGot+bonus)*BGc());
+  META.add(gain); META.done(LEVEL,stars); BGs(gain,LEVEL); refreshMenu();
   $("#winTxt").innerHTML="<span style='font-size:26px;letter-spacing:4px;color:#ffb627'>"+"★".repeat(stars)+"☆".repeat(3-stars)+"</span><br>Süren: <b>"+fmt(t)+"</b>"+rec+"<br>Kazanılan: <b>🪙 "+gain+"</b> <small>(kristal "+gems$+" + altın "+goldGot+" + bonus "+bonus+")</small><br>Toplam altının: 🪙 "+META.coins+(falls?"<br><small>Düşüş: "+falls+" · hiç düşmeden 3 yıldız!</small>":"");
   $("#nextBtn").style.display=LEVEL>=META.N?"none":"block"; $("#bestTxt").textContent="";
   setTimeout(()=>{ $("#winScr").classList.remove("hidden"); $("#hud").classList.add("hidden"); jb.classList.add("hidden"); },900); }
@@ -728,6 +729,7 @@ animate();
 <!-- TEST SÜRÜMÜ (2026-11-30): ayrı veritabanı (test/), gerçek veriye dokunmaz -->
 <div id="testBandi" style="position:fixed;left:50%;top:calc(4px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147482000;pointer-events:none;background:#f59e0b;color:#1a1200;font:800 10px/1 system-ui,sans-serif;letter-spacing:.14em;padding:4px 10px;border-radius:999px;opacity:.92">TEST SÜRÜMÜ</div>
 <!-- Ortak bağlantı (Admin Paneli Adım 1): giriş ekranı, ortak hesap (Puan Tablosu/SAHA ile aynı), çevrim içi kaydı -->
+<script>window.BGc=function(){try{return(window.Baglanti&&Baglanti.carpan)?Baglanti.carpan("puan"):1}catch(e){return 1}};window.BGs=function(m,s){try{if(window.Baglanti&&Baglanti.skorEkle)Baglanti.skorEkle(m,{seviye:s})}catch(e){}};</script>
 <script src="https://azataslan065-png.github.io/futbol-ligi/ortak/baglanti.js" charset="utf-8" data-uygulama="mikro-dunya" data-ad="Mikro Dünya" data-logo="app-icon-192.png" data-renk="#14b8a6" data-surum="2026-11-30-A" defer></script>
 </body>
 </html>
